@@ -81,8 +81,8 @@ import {
   consumeHookHint,
 } from "./init-hint.js";
 import { SessionPresence } from "./session-presence.js";
-import { currentGit, buildGitContext, changedSince } from "./freshness.js";
-import { selectStale } from "./freshness-select.js";
+import { currentGit, buildGitContext, changedSince, confirmExtra, FRESHNESS_STALE_HINT } from "./freshness.js";
+import { selectStale, staleReport } from "./freshness-select.js";
 import {
   resolveLinkedProjectSpaceId,
   resolveLinkedProjectSpaceIdReadOnly,
@@ -3964,12 +3964,8 @@ async function main() {
             `Found ${flagged.length} stale memory(ies) of ${cands.candidates.length} candidate(s) in ${elapsed}ms`,
           );
 
-          const summaryLines =
-            flagged.length > 0
-              ? flagged.map(
-                  (m) => `- [${m.id}] "${m.title}" — changed: ${m.changed.join(", ")}`,
-                )
-              : [];
+          const report = staleReport(flagged);
+          const summaryLines = report.lines;
 
           return {
             content: [
@@ -3977,11 +3973,7 @@ async function main() {
                 type: "text" as const,
                 text: JSON.stringify(
                   {
-                    flagged: flagged.map((m) => ({
-                      id: m.id,
-                      title: m.title,
-                      changed: m.changed,
-                    })),
+                    flagged: report.flagged,
                     checked: cands.candidates.length,
                     message:
                       flagged.length > 0
@@ -3989,7 +3981,7 @@ async function main() {
                         : "🔍 No stale memories found — related code hasn't changed",
                     hint:
                       flagged.length > 0
-                        ? "Review these memories and re-ingest with updated content if needed"
+                        ? FRESHNESS_STALE_HINT
                         : undefined,
                   },
                   null,
@@ -4004,7 +3996,7 @@ async function main() {
           const input = MemoryConfirmInputSchema.parse(args);
           logTool(name, input.id);
 
-          const result = await apiClient.freshnessAction("confirm", input.id);
+          const result = await apiClient.freshnessAction("confirm", input.id, confirmExtra(currentGit()));
           const elapsed = Date.now() - startTime;
 
           if (result.error) {

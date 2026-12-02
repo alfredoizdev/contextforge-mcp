@@ -42,4 +42,10 @@ describe("selectStale", () => {
     const out = selectStale(candidates, changedBySha, { max: 3 });
     expect(out.map((m) => m.id)).toEqual(["memory-a"]);
   });
+
+  it("confirmed memory is not flagged once its baseline moved", () => {
+    // The server moves the stored sha on confirm; selection stays sha-based.
+    const out = selectStale([cand("a", "h1", ["src/api.ts"])], { h1: [] }, { max: 3 });
+    expect(out).toEqual([]);
+  });
 });
