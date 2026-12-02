@@ -82,7 +82,7 @@ import {
 } from "./init-hint.js";
 import { SessionPresence } from "./session-presence.js";
 import { currentGit, buildGitContext, changedSince, confirmExtra, FRESHNESS_STALE_HINT } from "./freshness.js";
-import { selectStale } from "./freshness-select.js";
+import { selectStale, staleReport } from "./freshness-select.js";
 import {
   resolveLinkedProjectSpaceId,
   resolveLinkedProjectSpaceIdReadOnly,
@@ -3964,12 +3964,8 @@ async function main() {
             `Found ${flagged.length} stale memory(ies) of ${cands.candidates.length} candidate(s) in ${elapsed}ms`,
           );
 
-          const summaryLines =
-            flagged.length > 0
-              ? flagged.map(
-                  (m) => `- [${m.id}] "${m.title}" — changed: ${m.changed.join(", ")}`,
-                )
-              : [];
+          const report = staleReport(flagged);
+          const summaryLines = report.lines;
 
           return {
             content: [
@@ -3977,11 +3973,7 @@ async function main() {
                 type: "text" as const,
                 text: JSON.stringify(
                   {
-                    flagged: flagged.map((m) => ({
-                      id: m.id,
-                      title: m.title,
-                      changed: m.changed,
-                    })),
+                    flagged: report.flagged,
                     checked: cands.candidates.length,
                     message:
                       flagged.length > 0

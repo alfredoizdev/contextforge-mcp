@@ -52,4 +52,4 @@ export function confirmExtra(
 }
 
 export const FRESHNESS_STALE_HINT =
-  "For each one: if it's still true, call memory_confirm; if a detail changed, call memory_correct with the new content; if the decision itself was replaced, save the new one with memory_ingest and replaces set to the old id; if it no longer applies, call memory_forget. Don't save a copy without replaces.";
+  "For each one: if it's still true, call memory_confirm; if a detail changed, call memory_correct with the new content; if the decision itself was replaced, save the new one with memory_ingest, replaces set to the old id and the same related_paths; if it no longer applies, call memory_forget. Don't save a copy without replaces.";

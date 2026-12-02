@@ -35,3 +35,31 @@ export function selectStale(
   }
   return out;
 }
+
+export interface StaleEntry {
+  id: string;
+  title: string;
+  changed: string[];
+  related_paths: string[];
+}
+
+/**
+ * Output shape for memory_check_freshness. Each flagged memory carries the
+ * paths it tracks (`related_paths`) so an agent that replaces it via
+ * memory_ingest + replaces can pass the same paths and keep the new memory
+ * trackable. Extra output field only: older servers never see it.
+ */
+export function staleReport(flagged: FlaggedMemory[]): { flagged: StaleEntry[]; lines: string[] } {
+  return {
+    flagged: flagged.map((m) => ({
+      id: m.id,
+      title: m.title,
+      changed: m.changed,
+      related_paths: m.git.related_paths ?? [],
+    })),
+    lines: flagged.map(
+      (m) =>
+        `- [${m.id}] "${m.title}" — changed: ${m.changed.join(", ")} — related_paths: ${(m.git.related_paths ?? []).join(", ")}`,
+    ),
+  };
+}
