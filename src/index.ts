@@ -81,7 +81,7 @@ import {
   consumeHookHint,
 } from "./init-hint.js";
 import { SessionPresence } from "./session-presence.js";
-import { currentGit, buildGitContext, changedSince } from "./freshness.js";
+import { currentGit, buildGitContext, changedSince, confirmExtra, FRESHNESS_STALE_HINT } from "./freshness.js";
 import { selectStale } from "./freshness-select.js";
 import {
   resolveLinkedProjectSpaceId,
@@ -3989,7 +3989,7 @@ async function main() {
                         : "🔍 No stale memories found — related code hasn't changed",
                     hint:
                       flagged.length > 0
-                        ? "Review these memories and re-ingest with updated content if needed"
+                        ? FRESHNESS_STALE_HINT
                         : undefined,
                   },
                   null,
@@ -4004,7 +4004,7 @@ async function main() {
           const input = MemoryConfirmInputSchema.parse(args);
           logTool(name, input.id);
 
-          const result = await apiClient.freshnessAction("confirm", input.id);
+          const result = await apiClient.freshnessAction("confirm", input.id, confirmExtra(currentGit()));
           const elapsed = Date.now() - startTime;
 
           if (result.error) {
