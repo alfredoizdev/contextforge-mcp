@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1
+
+- **A memory you confirm stops coming back as stale.** `memory_confirm` now sends the current commit, and a server from 2026-12-02 on moves the memory's git baseline to it (same repo only, and never for repos without an `origin`). Before, confirm only stamped a date and `memory_check_freshness` kept flagging the same memories forever, filling its 3 slots and hiding the ones that really changed. With an older server, confirm behaves as before.
+- **Stale results show the memory's tracked files, and the hint names the right tool.** Each flagged memory lists its `related_paths`. The hint no longer says "re-ingest" (which created duplicates): confirm if it's still true, `memory_correct` if a detail changed, `memory_ingest` with `replaces` and the same `related_paths` if the decision was replaced, `memory_forget` if it no longer applies.
+- **Replaced memories are no longer flagged** (server side): once a memory is replaced via `replaces`, the freshness check skips it, as long as you can access the replacement.
+
 ## 0.14.0
 
 - **Search results say when a memory is from, and whether a newer one replaced it.** With a server from 2026-11-25 on, each `memory_query` result carries a line like `📅 2026-11-24 · 📁 src/auth.ts` (last edit, falling back to creation date, plus `confirmed YYYY-MM-DD` when the memory was confirmed with `memory_confirm`). A memory that another one replaced is ranked after the live ones and shows `⚠️ Replaced by "<title>" (<date>, 🆔 <id>). Prefer that one.` It is never hidden or deleted, so the reason for the change stays findable. With an older server, output is byte-identical to 0.13.3 (pinned by tests).
