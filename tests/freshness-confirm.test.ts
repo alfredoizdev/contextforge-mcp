@@ -29,6 +29,7 @@ describe("stale hint", () => {
     for (const t of ["memory_confirm", "memory_correct", "memory_forget"]) {
       expect(FRESHNESS_STALE_HINT).toContain(t);
     }
+    expect(FRESHNESS_STALE_HINT).toContain("replaces");
     expect(FRESHNESS_STALE_HINT).not.toContain("re-ingest");
   });
 
